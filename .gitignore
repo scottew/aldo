@@ -1,0 +1,3 @@
+.DS_Store
+dist/.stage/
+__pycache__/

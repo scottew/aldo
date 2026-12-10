@@ -1,0 +1,48 @@
+ALDO'S ADVENTURE FOR macOS
+==========================
+
+This is the original 1987 DOS game "Aldo's Adventure" v1.1, unmodified,
+packaged as a Mac app. It runs inside DOSBox Staging, a free, open-source
+DOS emulator.
+
+INSTALL
+1. Drag "Aldo's Adventure.app" into your Applications folder.
+2. Double-click it.
+
+FIRST LAUNCH: "APPLE COULD NOT VERIFY..."
+This app is not signed with an Apple Developer ID, so macOS blocks it the
+first time. To allow it (one time only):
+  - Open System Settings > Privacy & Security, scroll down, click
+    "Open Anyway" next to "Aldo's Adventure", and confirm.
+Or, in Terminal:
+    xattr -dr com.apple.quarantine "/Applications/Aldo's Adventure.app"
+
+FIRST LAUNCH: DOSBOX
+The game runs on DOSBox Staging, a free DOS emulator. On first launch the
+app uses the copy in /Applications if you have one; otherwise it offers to
+download it (about 40 MB, one time) from the official DOSBox Staging
+release on GitHub. Either way it keeps its own copy, renamed
+"Aldo's Adventure" with Aldo's icon, in:
+    ~/Library/Application Support/Aldo's Adventure/
+To start over (for example after updating DOSBox Staging), delete that
+folder and open the app again.
+
+PLAYING
+  Arrow keys   run and climb
+  Space        jump (release the arrow key to land on a higher level)
+  P            pause; press P again to carry on
+  Esc          leave the game
+To quit, close the window or press Cmd+Q.
+(The game's own pause, Num Lock then Up arrow, still works on keyboards
+that have Num Lock. P was added for Mac keyboards; the game doesn't use it.)
+
+TROUBLESHOOTING
+A log of the last launch is at:
+    ~/Library/Application Support/Aldo's Adventure/launcher.log
+
+CREDITS
+Aldo's Adventure (c) 1987 David and Benjamin Ibach. It was distributed as
+shareware; the authors' original notes are in the app at
+Contents/Resources/game/ALDO.DOC.
+DOSBox Staging is GPL-2.0 software by the DOSBox Staging team.
+The app icon is Aldo's portrait from the game's title screen.
