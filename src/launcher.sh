@@ -85,9 +85,11 @@ make_engine() {
   local src="$1" info
   log "making engine from $src"
   rm -rf "$ENGINE"
-  ditto "$src" "$ENGINE" >>"$LOG" 2>&1 || fail "Could not copy DOSBox Staging into $SUPPORT."
-  # A copy made from a downloaded app keeps its "downloaded from the internet"
-  # tag, and macOS would block the edited copy. This copy is made on this Mac.
+  # Copy without the "downloaded from the internet" (quarantine) tag: macOS
+  # would block the edited copy if it kept it. Some files in DOSBox Staging
+  # are read-only, and a tag can only be removed from a writable file.
+  ditto --noqtn "$src" "$ENGINE" >>"$LOG" 2>&1 || fail "Could not copy DOSBox Staging into $SUPPORT."
+  chmod -R u+w "$ENGINE"
   xattr -dr com.apple.quarantine "$ENGINE" >/dev/null 2>&1
   info="$ENGINE/Contents/Info.plist"
   plutil -replace CFBundleName -string "$APP_NAME" "$info" &&

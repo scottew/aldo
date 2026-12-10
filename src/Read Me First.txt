@@ -18,14 +18,13 @@ Or, in Terminal:
     xattr -dr com.apple.quarantine "/Applications/Aldo's Adventure.app"
 
 FIRST LAUNCH: DOSBOX
-The game runs on DOSBox Staging, a free DOS emulator. On first launch the
-app uses the copy in /Applications if you have one; otherwise it offers to
-download it (about 40 MB, one time) from the official DOSBox Staging
-release on GitHub. Either way it keeps its own copy, renamed
+The game runs on DOSBox Staging, a free DOS emulator, which comes inside
+the app. On first launch the app sets up its own copy of it, named
 "Aldo's Adventure" with Aldo's icon, in:
     ~/Library/Application Support/Aldo's Adventure/
-To start over (for example after updating DOSBox Staging), delete that
-folder and open the app again.
+To start over, delete that folder and open the app again.
+(The smaller "lite" download doesn't include DOSBox Staging: it uses the
+copy in /Applications if you have one, or offers to download it once.)
 
 PLAYING
   Arrow keys   run and climb
@@ -44,5 +43,6 @@ CREDITS
 Aldo's Adventure (c) 1987 David and Benjamin Ibach. It was distributed as
 shareware; the authors' original notes are in the app at
 Contents/Resources/game/ALDO.DOC.
-DOSBox Staging is GPL-2.0 software by the DOSBox Staging team.
+DOSBox Staging is GPL-2.0 software by the DOSBox Staging team; see
+"DOSBox Staging License.txt" for its license and source code.
 The app icon is Aldo's portrait from the game's title screen.

@@ -4,8 +4,12 @@
 ; The game installs its own keyboard handler (INT 9) through DOS and never
 ; passes keys on, so this TSR watches DOS "set vector" calls: when the game
 ; installs its handler, PKEY stays in front of it and hands it every key
-; except P. While paused it holds the keyboard interrupt until the next key
-; press, which is how the PC BIOS implements its own Pause key.
+; except P.
+;
+; While paused, interrupts stay off (so the game and its clock are frozen)
+; and PKEY reads the keyboard controller directly until a key is pressed and
+; released again. That doesn't depend on how an emulator delivers nested
+; keyboard interrupts, which differs between DOSBox versions.
 ;
 ; Build: nasm -f bin -o PKEY.COM pkey.asm
 
@@ -15,35 +19,39 @@ start:  jmp install
 old9    dd 0                    ; INT 9 before we loaded (BIOS)
 next9   dd 0                    ; handler we pass keys to (the game's)
 old21   dd 0
-paused  db 0
 
 int9:   push ax
         in al, 60h
-        cmp byte [cs:paused], 0
-        jne .inpause
         cmp al, 19h             ; P pressed?
-        jne .chain
-        mov byte [cs:paused], 1
-        mov al, 20h             ; acknowledge the interrupt controller
-        out 20h, al
-        sti
-.wait:  hlt                     ; sleep until the next interrupt
-        cmp byte [cs:paused], 0
-        jne .wait
-        cli
+        je .pause
         pop ax
-        iret
-.inpause:                       ; a key arrived while paused
-        test al, 80h            ; key releases don't resume
-        jnz .swallow
-        mov byte [cs:paused], 0
-.swallow:
-        mov al, 20h
-        out 20h, al
-        pop ax
-        iret
-.chain: pop ax
         jmp far [cs:next9]
+
+.pause: push cx
+        mov al, 20h             ; acknowledge this interrupt
+        out 20h, al
+        xor cx, cx              ; cl: a key release seen; ch: resume key down
+.poll:  in al, 64h              ; keyboard controller status
+        test al, 1              ; byte waiting?
+        jz .poll
+        test al, 20h            ; from the mouse port? read it and ignore it
+        in al, 60h
+        jnz .poll
+        cmp al, 0E0h            ; prefixes and controller replies: ignore
+        jae .poll
+        test al, 80h
+        jnz .release
+        cmp cl, 0               ; a key press counts only after P was let go
+        je .poll
+        mov ch, 1
+        jmp .poll
+.release:
+        mov cl, 1
+        cmp ch, 0
+        je .poll                ; P's own release: keep waiting
+        pop cx                  ; resume key pressed and released: carry on
+        pop ax
+        iret
 
 int21:  cmp ax, 2509h           ; set INT 9 vector
         je .set9

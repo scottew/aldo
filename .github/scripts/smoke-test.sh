@@ -39,8 +39,8 @@ ALDO_SUPPORT_DIR="$T1/support" ALDO_SOURCE_ONLY=1 bash -c \
   _ "$APP1/Contents/MacOS/aldo-launcher"
 E1="$T1/support/Aldo Engine.app"
 if [ -x "$E1/Contents/MacOS/dosbox" ]; then pass "engine copy made"; else fail "engine copy missing"; fi
-tagged="$(xattr -lr "$E1" 2>/dev/null | grep -c com.apple.quarantine)"
-if [ "$tagged" = 0 ]; then pass "engine copy has no download tag"; else fail "engine copy still has $tagged tagged files"; fi
+tagged="$(find "$E1" -exec sh -c 'xattr -p com.apple.quarantine "$1" >/dev/null 2>&1 && echo "$1"' _ {} \;)"
+if [ -z "$tagged" ]; then pass "engine copy has no download tag"; else fail "engine copy still has tagged files: $tagged"; fi
 if codesign --verify --deep --strict "$E1" 2>>"$REPORT"; then pass "engine copy signature valid"; else fail "engine copy signature invalid"; fi
 info "engine CFBundleName: $(plist "$E1/Contents/Info.plist" CFBundleName)"
 info "Gatekeeper view of engine (not consulted, since it isn't tagged): $(spctl --assess --type execute "$E1" 2>&1 | tr '\n' ' ')"
@@ -105,18 +105,24 @@ if out="$(key 49)"; then
   if cmp -s "$REPORT_DIR/4-paused-a.png" "$REPORT_DIR/4-paused-b.png"; then
     pass "P paused the game"
   else
-    info "frames changed after P (pause not confirmed)"
+    fail "frames changed after P: not paused"
   fi
-  key 35 >/dev/null; sleep 1; shot 5-resumed-a; sleep 1; shot 5-resumed-b
+  key 35 >/dev/null; sleep 1; shot 5-resumed-a; sleep 1.5; shot 5-resumed-b
   if ! cmp -s "$REPORT_DIR/5-resumed-a.png" "$REPORT_DIR/5-resumed-b.png"; then
     pass "P again resumed the game"
   else
-    info "frames static after second P (resume not confirmed)"
+    fail "frames static after second P: not resumed"
+  fi
+  key 35 >/dev/null; sleep 1; key 126 >/dev/null; sleep 1; shot 6-up-a; sleep 1.5; shot 6-up-b
+  if ! cmp -s "$REPORT_DIR/6-up-a.png" "$REPORT_DIR/6-up-b.png"; then
+    pass "P then Up arrow: game resumed"
+  else
+    fail "frames static after P then Up arrow: not resumed"
   fi
 else
   info "keystrokes not permitted on this runner: $out"
 fi
-screencapture -x "$REPORT_DIR/6-desktop.png" 2>>"$REPORT"
+screencapture -x "$REPORT_DIR/7-desktop.png" 2>>"$REPORT"
 
 say ""
 say "== launcher.log"
