@@ -1,0 +1,115 @@
+name: Build macOS app
+
+# On every push: download the official DOSBox Staging release, bundle it into
+# Aldo's Adventure.app, and test the app on a real Mac (GitHub's macOS runner).
+# The built zip is attached to the run as an artifact.
+# To publish a GitHub Release, run this workflow by hand on main with
+# "publish" ticked.
+
+on:
+  push:
+    branches-ignore: [ci-screenshots]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub Release with the built app
+        type: boolean
+        default: false
+      tag:
+        description: Release tag
+        type: string
+        default: v1.0.0
+
+env:
+  DOSBOX_STAGING_VERSION: v0.83.1
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: |
+          brew install nasm
+          python -m pip install --quiet pillow
+
+      - name: Download DOSBox Staging ${{ env.DOSBOX_STAGING_VERSION }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dl" "$RUNNER_TEMP/mnt" vendor
+          gh release download "$DOSBOX_STAGING_VERSION" -R dosbox-staging/dosbox-staging \
+            -p '*mac*.dmg' -p '*Mac*.dmg' -D "$RUNNER_TEMP/dl"
+          ls -la "$RUNNER_TEMP/dl"
+          dmg="$(ls "$RUNNER_TEMP/dl"/*.dmg | grep -vi debug | head -n 1)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt" "$dmg"
+          app="$(find "$RUNNER_TEMP/mnt" -maxdepth 1 -name '*.app' | head -n 1)"
+          ditto "$app" "vendor/DOSBox Staging.app"
+          hdiutil detach "$RUNNER_TEMP/mnt"
+          gh api "repos/dosbox-staging/dosbox-staging/contents/LICENSE?ref=$DOSBOX_STAGING_VERSION" \
+            -H 'Accept: application/vnd.github.raw' > vendor/LICENSE
+          echo "--- DOSBox Staging signature"
+          codesign --verify --deep --strict --verbose=2 "vendor/DOSBox Staging.app"
+          codesign -dv "vendor/DOSBox Staging.app" 2>&1 | grep -E 'Identifier|Signature|TeamIdentifier' || true
+          du -sh "vendor/DOSBox Staging.app"
+
+      - name: Build
+        run: |
+          DOSBOX_APP="vendor/DOSBox Staging.app" DOSBOX_LICENSE=vendor/LICENSE \
+            DOSBOX_VERSION="$DOSBOX_STAGING_VERSION" ./build.sh game/Aldo.zip "$RUNNER_TEMP/out"
+          ls -la "$RUNNER_TEMP/out"
+
+      - name: Test on macOS
+        run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/out/Aldos-Adventure-macOS.zip" "$RUNNER_TEMP/report"
+
+      - name: Upload app
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aldos-Adventure-macOS
+          path: |
+            ${{ runner.temp }}/out/Aldos-Adventure-macOS.zip
+            ${{ runner.temp }}/report
+
+      - name: Save test report to the ci-screenshots branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ -d "$RUNNER_TEMP/report" ] || exit 0
+          cd "$RUNNER_TEMP/report"
+          git init -q -b ci-screenshots
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q -m "Test report for $GITHUB_SHA ($GITHUB_REF_NAME)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+
+      - name: Publish release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$TAG" "$RUNNER_TEMP/out/Aldos-Adventure-macOS.zip" \
+            --target "$GITHUB_SHA" --title "Aldo's Adventure for macOS $TAG" --notes "$(cat <<EOF
+          The 1987 DOS game Aldo's Adventure, packaged as a Mac app. Everything is included:
+          download **Aldos-Adventure-macOS.zip**, unzip it, and drag the app into Applications.
+
+          The first time you open it, macOS blocks it because it isn't signed with an Apple
+          Developer ID: open **System Settings → Privacy & Security** and click **Open Anyway**.
+
+          Includes DOSBox Staging $DOSBOX_STAGING_VERSION, unmodified (GPL-2.0). Source:
+          https://github.com/dosbox-staging/dosbox-staging/tree/$DOSBOX_STAGING_VERSION
+          EOF
+          )"

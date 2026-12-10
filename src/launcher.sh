@@ -7,7 +7,7 @@
 # renamed to "Aldo's Adventure" and given Aldo's icon, so the menu bar,
 # Dock and app switcher show Aldo's Adventure rather than DOSBox Staging.
 # The engine is made once from, in order:
-#   1. a DOSBox Staging bundled inside this app (Contents/Resources),
+#   1. the DOSBox Staging bundled inside this app (Contents/Resources),
 #   2. DOSBox Staging in /Applications or ~/Applications,
 #   3. the official DOSBox Staging release, downloaded from GitHub once
 #      (the user is asked first).
@@ -19,7 +19,7 @@ ENGINE_ID="local.retro.aldos-adventure.engine"
 STAGING_API="https://api.github.com/repos/dosbox-staging/dosbox-staging/releases/latest"
 STAGING_SITE="https://www.dosbox-staging.org/releases/macos/"
 
-HERE="$(cd "$(dirname "$0")" && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RES="$(cd "$HERE/../Resources" && pwd)"
 SUPPORT="${ALDO_SUPPORT_DIR:-$HOME/Library/Application Support/$APP_NAME}"
 ENGINE="$SUPPORT/Aldo Engine.app"
@@ -86,6 +86,9 @@ make_engine() {
   log "making engine from $src"
   rm -rf "$ENGINE"
   ditto "$src" "$ENGINE" >>"$LOG" 2>&1 || fail "Could not copy DOSBox Staging into $SUPPORT."
+  # A copy made from a downloaded app keeps its "downloaded from the internet"
+  # tag, and macOS would block the edited copy. This copy is made on this Mac.
+  xattr -dr com.apple.quarantine "$ENGINE" >/dev/null 2>&1
   info="$ENGINE/Contents/Info.plist"
   plutil -replace CFBundleName -string "$APP_NAME" "$info" &&
     plutil -replace CFBundleDisplayName -string "$APP_NAME" "$info" &&
