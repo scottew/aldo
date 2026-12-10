@@ -90,7 +90,6 @@ make_engine() {
   # are read-only, and a tag can only be removed from a writable file.
   ditto --noqtn "$src" "$ENGINE" >>"$LOG" 2>&1 || fail "Could not copy DOSBox Staging into $SUPPORT."
   chmod -R u+w "$ENGINE"
-  xattr -dr com.apple.quarantine "$ENGINE" >/dev/null 2>&1
   info="$ENGINE/Contents/Info.plist"
   plutil -replace CFBundleName -string "$APP_NAME" "$info" &&
     plutil -replace CFBundleDisplayName -string "$APP_NAME" "$info" &&
@@ -100,6 +99,8 @@ make_engine() {
   plutil -remove CFBundleIconName "$info" >/dev/null 2>&1   # asset-catalog icon would win
   rm -f "$ENGINE"/Contents/Resources/*.lproj/InfoPlist.strings  # localized names would win
   cp -f "$RES/AppIcon.icns" "$ENGINE/Contents/Resources/AldoIcon.icns"
+  # Last, so nothing copied in from this (downloaded) app brings a tag back.
+  xattr -dr com.apple.quarantine "$ENGINE" >/dev/null 2>&1
   # The edits above break DOSBox Staging's signature; re-sign it for this Mac.
   if ! codesign --force --deep --sign - "$ENGINE" >>"$LOG" 2>&1; then
     log "WARNING: codesign failed; trying the engine anyway"
