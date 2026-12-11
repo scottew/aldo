@@ -2,13 +2,13 @@ name: Build macOS app
 
 # On every push: download the official DOSBox Staging release, bundle it into
 # Aldo's Adventure.app, and test the app on a real Mac (GitHub's macOS runner).
-# The built zip is attached to the run as an artifact.
+# The built zip and the test report (with screenshots) are attached to the
+# run as an artifact; the report also appears in the run's summary.
 # To publish a GitHub Release, run this workflow by hand on main with
 # "publish" ticked.
 
 on:
   push:
-    branches-ignore: [ci-screenshots]
   workflow_dispatch:
     inputs:
       publish:
@@ -80,20 +80,6 @@ jobs:
           path: |
             ${{ runner.temp }}/out/Aldos-Adventure-macOS.zip
             ${{ runner.temp }}/report
-
-      - name: Save test report to the ci-screenshots branch
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          [ -d "$RUNNER_TEMP/report" ] || exit 0
-          cd "$RUNNER_TEMP/report"
-          git init -q -b ci-screenshots
-          git add -A
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
-            commit -q -m "Test report for $GITHUB_SHA ($GITHUB_REF_NAME)"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
 
       - name: Publish release
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'

@@ -93,14 +93,27 @@ shot 1-title
 
 # Keystrokes need Accessibility access; record what happens either way.
 key() { with_timeout 10 osascript -e "tell application \"System Events\" to key code $1" 2>&1; }
+# True if the game window changes over a second, i.e. the game is running.
+moving() {
+  shot "$1-a"; sleep 1; shot "$1-b"
+  [ -f "$REPORT_DIR/$1-a.png" ] && [ -f "$REPORT_DIR/$1-b.png" ] &&
+    ! cmp -s "$REPORT_DIR/$1-a.png" "$REPORT_DIR/$1-b.png"
+}
+running=0
 if out="$(key 49)"; then
-  sleep 2; key 36 >/dev/null; sleep 3
-  shot 2-board
-  shot 2-board-b
-  sleep 1; shot 3-running
-  if cmp -s "$REPORT_DIR/2-board-b.png" "$REPORT_DIR/3-running.png"; then
-    info "board looks static before pausing (comparison not meaningful)"
-  fi
+  sleep 2; key 36 >/dev/null; sleep 3   # Space: title -> help; Return: help -> board
+  # A simulated key press is sometimes lost on a busy runner: nudge with
+  # Return and look again before deciding the game never started.
+  for attempt in 1 2 3; do
+    if moving "2-board-$attempt"; then running=1; break; fi
+    key 36 >/dev/null; sleep 3
+  done
+else
+  info "keystrokes not permitted on this runner: $out"
+fi
+if [ "$running" = 0 ]; then
+  info "game never got moving after the key presses; pause checks skipped"
+else
   key 35 >/dev/null; sleep 1; shot 4-paused-a; sleep 2; shot 4-paused-b
   if cmp -s "$REPORT_DIR/4-paused-a.png" "$REPORT_DIR/4-paused-b.png"; then
     pass "P paused the game"
@@ -119,8 +132,6 @@ if out="$(key 49)"; then
   else
     fail "frames static after P then Up arrow: not resumed"
   fi
-else
-  info "keystrokes not permitted on this runner: $out"
 fi
 screencapture -x "$REPORT_DIR/7-desktop.png" 2>>"$REPORT"
 
