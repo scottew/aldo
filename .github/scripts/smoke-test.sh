@@ -126,11 +126,18 @@ else
   else
     fail "frames static after second P: not resumed"
   fi
-  key 35 >/dev/null; sleep 1; key 126 >/dev/null; sleep 1; shot 6-up-a; sleep 1.5; shot 6-up-b
-  if ! cmp -s "$REPORT_DIR/6-up-a.png" "$REPORT_DIR/6-up-b.png"; then
+  key 35 >/dev/null; sleep 2; key 126 >/dev/null; sleep 1
+  if moving 6-up; then
     pass "P then Up arrow: game resumed"
   else
-    fail "frames static after P then Up arrow: not resumed"
+    # As above, a simulated key press can be lost: press Up once more.
+    info "frames static after P then Up arrow; pressing Up again"
+    key 126 >/dev/null; sleep 1
+    if moving 6-up-retry; then
+      pass "P then Up arrow: game resumed (on the second Up)"
+    else
+      fail "frames static after P then Up arrow, twice: not resumed"
+    fi
   fi
 fi
 screencapture -x "$REPORT_DIR/7-desktop.png" 2>>"$REPORT"
