@@ -1,0 +1,25 @@
+== 1. Download tag (quarantine) handling
+INFO: bundled DOSBox Staging is tagged as downloaded (as after a browser download)
+PASS: engine copy made
+PASS: engine copy has no download tag
+PASS: engine copy signature valid
+INFO: engine CFBundleName: Aldo's Adventure
+INFO: Gatekeeper view of engine (not consulted, since it isn't tagged): /Users/runner/work/_temp/t1/support/Aldo Engine.app: rejected 
+
+== 2. Real launch
+PASS: game engine running (pid 4451)
+INFO: front app: "LSDisplayName"="Aldo's Adventure"  "CFBundleIdentifier"="local.retro.aldos-adventure.engine" 
+PASS: frontmost app (the menu bar's app name) is Aldo's Adventure
+INFO: game window id: 32, owner app name: Aldo's Adventure
+PASS: game window belongs to Aldo's Adventure
+PASS: P paused the game
+PASS: P again resumed the game
+PASS: P then Up arrow: game resumed
+
+== launcher.log
+02:23:00 launcher started from /Users/runner/work/_temp/t2/Aldo's Adventure.app/Contents/MacOS
+02:23:01 making engine from /Users/runner/work/_temp/t2/Aldo's Adventure.app/Contents/Resources/DOSBox Staging.app
+/Users/runner/Library/Application Support/Aldo's Adventure/Aldo Engine.app: replacing existing signature
+02:23:05 running /Users/runner/Library/Application Support/Aldo's Adventure/Aldo Engine.app/Contents/MacOS/dosbox
+
+RESULT: all checks passed

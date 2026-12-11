@@ -1,0 +1,12 @@
+31) "Aldo's Adventure" ASN:0x0-0x24024: (in front) 
+    bundleID="local.retro.aldos-adventure.engine"
+    bundle path="/Users/runner/Library/Application Support/Aldo's Adventure/Aldo Engine.app"
+    executable path="/Users/runner/Library/Application Support/Aldo's Adventure/Aldo Engine.app/Contents/MacOS/dosbox"
+    pid = 4451 type="Foreground" flavor=3 Version="0.83.1-8888e" fileType="APPL" creator="????" Arch=x86_64 
+    coalition: 1085  { 4451 4790 }
+    launch time =  24 seconds ago, 2026/12/11 02:22:58 ( 23.7021 seconds ago )
+--
+32) "AutoFill (Aldo's Adventure)" ASN:0x0-0x26026: 
+    bundleID="com.apple.SafariPlatformSupport.Helper"
+    bundle path="/System/Volumes/Preboot/Cryptexes/OS/System/Library/PrivateFrameworks/SafariPlatformSupport.framework/Versions/A/XPCServices/com.apple.SafariPlatformSupport.Helper.xpc"
+    executable path="/System/Volumes/Preboot/Cryptexes/OS/System/Library/PrivateFrameworks/SafariPlatformSupport.framework/Versions/A/XPCServices/com.apple.SafariPlatformSupport.Helper.xpc/Contents/MacOS/com.apple.SafariPlatformSupport.Helper"
