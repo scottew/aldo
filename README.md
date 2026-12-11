@@ -10,12 +10,52 @@ open-source DOS emulator.
    [latest release](https://github.com/scottew/aldo/releases/latest) and unzip it. DOSBox Staging
    is included, so nothing else needs downloading.
 2. Drag **Aldo's Adventure.app** into Applications and double-click it.
-3. **First launch only:** the app isn't signed with an Apple Developer ID, so macOS blocks it.
-   Open **System Settings → Privacy & Security**, click **Open Anyway**, and confirm. Or run:
+3. **The first time only,** macOS warns that it can't verify the app is free of malware. Follow
+   [Opening it the first time](#opening-it-the-first-time-apples-malware-warning) below.
 
-   ```sh
-   xattr -dr com.apple.quarantine "/Applications/Aldo's Adventure.app"
-   ```
+## Opening it the first time (Apple's malware warning)
+
+The first time you open the app, macOS shows:
+
+> **"Aldo's Adventure" Not Opened**
+>
+> Apple could not verify "Aldo's Adventure" is free of malware that may harm your Mac or
+> compromise your privacy.
+
+This happens because the app isn't signed and notarized with a paid Apple Developer account, not
+because anything was found in it. It contains only the original 1987 game, the open-source DOSBox
+Staging emulator and the scripts in this repo. You need to allow it once; after that it opens
+normally. (You'd need to do it again for a newly downloaded version.)
+
+### macOS 15 Sequoia and later
+
+1. Double-click **Aldo's Adventure** and, in the warning, click **Done**. Don't click
+   **Move to Trash**.
+2. Open the **Apple menu** → **System Settings** → **Privacy & Security**.
+3. Scroll down to **Security**. Next to *"Aldo's Adventure" was blocked to protect your Mac*, click
+   **Open Anyway**. This button appears for about an hour after step 1; if it isn't there, do step 1
+   again.
+4. Enter your password or use Touch ID.
+5. In the window that appears, click **Open Anyway** again. The game starts.
+
+### macOS 14 Sonoma and earlier
+
+In Finder, Control-click (or right-click) **Aldo's Adventure**, choose **Open**, then click **Open**
+in the warning. Apple removed this shortcut in macOS 15, so newer Macs need the steps above.
+
+### Or use Terminal (any macOS version)
+
+After moving the app to Applications, run this once:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Aldo's Adventure.app"
+```
+
+It removes the "downloaded from the internet" tag that triggers the check, and the app then opens
+with no warning. Use this too if macOS instead says the app **"is damaged and can't be opened"**:
+that message also comes from the download tag, and it has no Open Anyway button.
+
+## Lite download
 
 A smaller build without DOSBox Staging,
 [`dist/Aldos-Adventure-macOS-lite.zip`](dist/Aldos-Adventure-macOS-lite.zip), uses the DOSBox
